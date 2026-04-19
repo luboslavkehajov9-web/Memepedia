@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemePedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f9f8f6;
+      font-family: 'DM Sans', sans-serif;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      border-bottom: 1px solid #e0ddd5;
+      background: #fff;
+    }
+
+    .site-title {
+      font-family: 'Bangers', cursive;
+      font-size: 64px;
+      letter-spacing: 4px;
+      color: #1a1a1a;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .site-title span { color: #E24B4A; }
+
+    .site-sub {
+      font-size: 15px;
+      color: #888;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ─── SEARCH + FILTERS ─── */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.2rem;
+    }
+
+    .search-bar input {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fff;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-bar input:focus { border-color: #E24B4A; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 5px 16px;
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      background: #fff;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover { background: #f1efe8; }
+
+    .filter-btn.active {
+      background: #E24B4A;
+      border-color: #E24B4A;
+      color: #fff;
+    }
+
+    .count-line {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1.5rem;
+    }
+
+    .count-line strong { color: #1a1a1a; }
+
+    /* ─── GRID ─── */
+    .meme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 22px;
+    }
+
+    /* ─── CARD ─── */
+    .meme-card {
+      background: #fff;
+      border: 1px solid #e8e5de;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .meme-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+      border-color: #ccc;
+    }
+
+    .meme-img-wrap {
+      position: relative;
+      background: #f1efe8;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .meme-img-wrap img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.22s;
+    }
+
+    .meme-card:hover .meme-img-wrap img { transform: scale(1.04); }
+
+    .meme-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .meme-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .meme-name {
+      font-family: 'Bangers', cursive;
+      font-size: 24px;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      color: #1a1a1a;
+    }
+
+    .meme-year {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: -4px;
+    }
+
+    .meme-explanation {
+      font-size: 13.5px;
+      color: #555;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .meme-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid #f0ede6;
+      margin-top: 4px;
+    }
+
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: transparent;
+      color: #1a1a1a;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+
+    .dl-btn:hover { background: #f1efe8; }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .rating-heart { color: #E24B4A; }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .modal img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: contain;
+      background: #f1efe8;
+      display: block;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-close:hover { background: rgba(0,0,0,0.75); }
+
+    .modal-info {
+      padding: 18px 22px 22px;
+    }
+
+    .modal-info .meme-name { font-size: 30px; margin-bottom: 4px; }
+    .modal-info .meme-year { font-size: 13px; color: #aaa; margin-bottom: 12px; }
+    .modal-info .meme-explanation { font-size: 14.5px; color: #444; line-height: 1.7; margin-bottom: 16px; }
+
+    .modal-dl {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px;
+      background: #E24B4A;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .modal-dl:hover { background: #c93a39; }
+
+    .no-results {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: #aaa;
+      font-size: 16px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-title">MEME<span>PEDIA</span></div>
+    <div class="site-sub">Every meme explained + free download</div>
+  </header>
+
+  <main class="main">
+    <div class="search-bar">
+      <input type="text" id="search" placeholder="Search memes by name, category or keyword..." oninput="render()" />
+    </div>
+
+    <div class="filter-bar" id="filters"></div>
+    <div class="count-line" id="count-line"></div>
+    <div class="meme-grid" id="grid"></div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      <img id="modal-img" src="" alt="" />
+      <div class="modal-info">
+        <div class="meme-name" id="modal-name"></div>
+        <div class="meme-year" id="modal-year"></div>
+        <div class="meme-explanation" id="modal-expl"></div>
+        <a id="modal-dl" class="modal-dl" href="#" download target="_blank">
+          ⬇ Download this meme
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    /* ================================================================
+       HOW TO ADD A MEME
+       ================================================================
+       Copy one of the objects below and paste it at the END of the
+       memes array (before the closing bracket "]").
+
+       Fields to fill in:
+       ─────────────────────────────────────────────────────────────────
+       id          → Give it the next number in order (e.g. 13, 14...)
+       name        → The name of the meme
+       year        → The year it was created / went viral
+       category    → Pick one: "Reaction" | "Classic" | "Relatable" |
+                     "Logic" | "Comparison" | "Opinion"
+                     Or make up your own category — it auto-appears in filters!
+       img         → The image URL. Options:
+                       a) A direct link from the web (https://...)
+                       b) A local file path like: "memes/my_meme.jpg"
+                          (put the image file in a folder called "memes"
+                           next to this HTML file)
+       explanation → Write your explanation here. What is it? Where did
+                     it come from? How is it used?
+       dankness    → A number 1–100. Your personal dankness rating 😄
+       ================================================================ */
+
+    const memes = [
+
+      // ── MEME 1 ─────────────────────────────────────────────────────
+      {
+        id: 1,
+        name: "Geeked Patrick",
+        year: "2025",
+        category: "Reaction",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/905/184/b5e.png",
+        explanation: "A reaction image of a pink blob-like creature smiling wide with its mouth open, set against a background with a dolphin, rainbow and flowers. Many believe it resembles SpongeBob's Patrick Star. It started spreading on TikTok in December 2025 in comment sections, especially under 'Charlie Charlie Kirky' memes, and is used to express overwhelming joy and happiness.",
+        dankness: 95
+      },
+
+      // ── MEME 2 ─────────────────────────────────────────────────────
+      {
+        id: 2,
+        name: "7×7=49",
+        year: "2026",
+        category: "Trend",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/919/222/f4f.jpg",
+        explanation: "A math equation popularized in early April 2026 through a viral TikTok by @heartzz.kyra, who used it in a slideshow of things that prove women don't care about looks. The joke is that knowing 7×7=49 is somehow attractive. It spread as a meme claiming the equation is a sign of desirability.",
+        dankness: 88
+      },
+
+      // ── MEME 3 ─────────────────────────────────────────────────────
+      {
+        id: 3,
+        name: "King Nasir Dance",
+        year: "2025",
+        category: "Trend",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/891/456/f3a.jpg",
+        explanation: "An ironic dance trend and series of reaction videos, GIFs and memes featuring male adult video star King Nasir. He previously went viral on TikTok through recontextualized memes in late 2024 and 2025. The dance format became a reaction trend used across social media.",
+        dankness: 82
+      },
+
+      // ── MEME 4 ─────────────────────────────────────────────────────
+      {
+        id: 4,
+        name: "Socrates Skeleton Ragebait",
+        year: "2025",
+        category: "AI Meme",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/889/001/c12.jpg",
+        explanation: "A series of AI-generated 'what if' videos explaining what would happen if you were sent to Ancient Greece. A skeleton guide represents the viewer, and Socrates always shows up to annoy the skeleton with his philosophical questions. Used as ragebait content where viewers are meant to get frustrated at Socrates.",
+        dankness: 90
+      },
+
+      // ── MEME 5 ─────────────────────────────────────────────────────
+      {
+        id: 5,
+        name: "Angry Bird Ear",
+        year: "2024",
+        category: "Reaction",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/899/701/e7c.jpg",
+        explanation: "A reaction image of Red, the bird from Angry Birds, holding a large human hand and ear to its head with a raised eyebrow — signifying attentive listening. It originated from an app called 'Talking Red' in 2024 and went massively viral on TikTok in late 2025 and 2026 as a comment sticker used to show someone is paying close (often sarcastic) attention.",
+        dankness: 93
+      },
+
+      // ── MEME 6 ─────────────────────────────────────────────────────
+      {
+        id: 6,
+        name: "Cherry On Top",
+        year: "2025",
+        category: "Reaction",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/878/345/a3f.jpg",
+        explanation: "A series of reaction images and videos that gained popularity in TikTok comment sections starting in 2025. The images are a visual shorthand for the idiom 'cherry on top' — meaning a desirable finishing touch to something already good. Used to react when something extra-positive happens on top of an already great situation.",
+        dankness: 86
+      },
+
+      // ── MEME 7 ─────────────────────────────────────────────────────
+      {
+        id: 7,
+        name: "Big Yahu",
+        year: "2026",
+        category: "Political",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/897/543/bb1.jpg",
+        explanation: "A nickname for Israeli Prime Minister Benjamin Netanyahu used widely in memes on TikTok and Instagram Reels. Popularized in mid-January 2026 by TikToker @gassygoontoonx, who used footage of Gru from Despicable Me to represent 'Big Yahu'. The meme format spread rapidly across social media as a satirical way to discuss geopolitics.",
+        dankness: 85
+      },
+
+      // ── MEME 8 ─────────────────────────────────────────────────────
+      {
+        id: 8,
+        name: "Cortisol Spike",
+        year: "2025",
+        category: "Relatable",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/882/119/d90.jpg",
+        explanation: "A slang phrase and reaction image or GIF format used to humorously describe moments of sudden stress, shock, second-hand embarrassment or psychological discomfort caused by a surge of cortisol — the body's main stress hormone. Used to react to cringe, awkward or anxiety-inducing content online.",
+        dankness: 91
+      },
+
+      // ── MEME 9 ─────────────────────────────────────────────────────
+      {
+        id: 9,
+        name: "Send Him to Dagestan",
+        year: "2025",
+        category: "Viral Quote",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/871/234/f55.jpg",
+        explanation: "A catchphrase from a viral video of Russian MMA champion Islam Makhachev, who says: 'If you want your son high-level wrestling, send him 2-3 years Dagestan and forget.' The quote became a meme used humorously to suggest sending anyone who needs to toughen up or improve at something to the Russian region of Dagestan.",
+        dankness: 89
+      },
+
+      // ── MEME 10 ────────────────────────────────────────────────────
+      {
+        id: 10,
+        name: "Who Is This?",
+        year: "2025",
+        category: "Reaction",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/874/892/c44.jpg",
+        explanation: "A reaction image and TikTok sticker depicting two Black men against a teal background above the text 'WHO IS THIS?' The image originates from album artwork for a song of the same title. Used in comment sections to express confusion or disbelief about who someone is — often in a funny or dismissive context.",
+        dankness: 87
+      },
+
+      // ── MEME 11 ────────────────────────────────────────────────────
+      {
+        id: 11,
+        name: "Jeffrey Epstein Glazing Edits",
+        year: "2025",
+        category: "Edgy",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/868/001/a23.jpg",
+        explanation: "Fancam-style, often AI-assisted video edits that ironically praise or 'glaze' deceased sex trafficker Jeffrey Epstein. These edits use the style of fan tribute videos applied to a highly controversial figure as a form of dark ironic humor. Considered extremely edgy and controversial, the trend reflects a broader pattern of ironic glorification memes.",
+        dankness: 70
+      },
+
+      // ── MEME 12 ────────────────────────────────────────────────────
+      {
+        id: 12,
+        name: "Skeleton Banging Shield",
+        year: "2025",
+        category: "Exploitable",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/862/774/e91.jpg",
+        explanation: "An exploitable meme format based on an animation of a skeleton from The Elder Scrolls V: Skyrim yelling and banging on a shield (often captioned 'Rahhhhh'). Used in video edits and image macros to express intense frustration, hype, or chaotic energy. The skeleton's aggressive banging became a versatile reaction across many contexts.",
+        dankness: 92
+      },
+
+      // ── MEME 13 ────────────────────────────────────────────────────
+      {
+        id: 13,
+        name: "Terrified IShowSpeed",
+        year: "2025",
+        category: "Reaction",
+        img: "https://i.kym-cdn.com/photos/images/newsfeed/002/855/321/d78.jpg",
+        explanation: "A black-and-white reaction image, GIF and video clip of popular YouTuber and streamer IShowSpeed covering his mouth, seemingly holding back a scream, with wide bulging eyes expressing absolute terror. Used as a reaction to anything shocking, scary, or unbelievable. The dramatic expression made it perfect for capturing extreme fear or disbelief online.",
+        dankness: 94
+      },
+
+      /* ================================================================
+         ↓ ADD YOUR MEMES HERE ↓
+         Paste your meme object below this comment.
+         Example:
+
+         {
+           id: 14,
+           name: "My Cool Meme",
+           year: "2026",
+           category: "Reaction",
+           img: "memes/my_meme.jpg",
+           explanation: "This meme shows a person doing X. It originated from Y and is used to express Z.",
+           dankness: 85
+         },
+
+      ================================================================ */
+
+
+    ]; // ← DO NOT DELETE THIS BRACKET
+
+
+    /* ================================================================
+       EVERYTHING BELOW IS THE SITE LOGIC — NO NEED TO EDIT THIS
+    ================================================================ */
+
+    const categories = ["All", ...new Set(memes.map(m => m.category))];
+    let activeFilter = "All";
+
+    function renderFilters() {
+      document.getElementById("filters").innerHTML = categories.map(c =>
+        `<button class="filter-btn ${c === activeFilter ? 'active' : ''}" onclick="setFilter('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderFilters();
+      render();
+    }
+
+    function getFiltered() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      return memes.filter(m => {
+        const matchCat = activeFilter === "All" || m.category === activeFilter;
+        const matchQ = !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.explanation.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    const FALLBACK = (name) =>
+      `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><rect width='400' height='400' fill='%23f1efe8'/><text x='50%25' y='44%25' font-size='64' text-anchor='middle' dominant-baseline='middle'>🤣</text><text x='50%25' y='64%25' font-size='15' fill='%23888' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent(name)}</text></svg>`;
+
+    function render() {
+      const list = getFiltered();
+      document.getElementById("count-line").innerHTML =
+        `Showing <strong>${list.length}</strong> meme${list.length !== 1 ? 's' : ''}`;
+
+      if (!list.length) {
+        document.getElementById("grid").innerHTML =
+          `<div class="no-results">No memes found. Try a different search!</div>`;
+        return;
+      }
+
+      document.getElementById("grid").innerHTML = list.map(m => `
+        <div class="meme-card">
+          <div class="meme-img-wrap" onclick="openModal(${m.id})" title="Click to enlarge">
+            <img
+              src="${m.img}"
+              alt="${m.name}"
+              onerror="this.onerror=null;this.src='${FALLBACK(m.name)}'"
+            />
+            <div class="meme-tag">${m.category}</div>
+          </div>
+          <div class="meme-body">
+            <div>
+              <div class="meme-name">${m.name}</div>
+              <div class="meme-year">Origin: ${m.year}</div>
+            </div>
+            <div class="meme-explanation">${m.explanation}</div>
+            <div class="meme-foot">
+              <a class="dl-btn" href="${m.img}" download="${m.name.replace(/ /g, '_')}.jpg" target="_blank">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 2v8M5 7l3 3 3-3M3 13h10"/>
+                </svg>
+                Download
+              </a>
+              <div class="rating">
+                <span class="rating-heart">♥</span> ${m.dankness}% dank
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openModal(id) {
+      const m = memes.find(x => x.id === id);
+      if (!m) return;
+      const img = document.getElementById("modal-img");
+      img.src = m.img;
+      img.onerror = () => { img.onerror = null; img.src = FALLBACK(m.name); };
+      document.getElementById("modal-name").textContent = m.name;
+      document.getElementById("modal-year").textContent =
+        `Origin: ${m.year}  ·  Category: ${m.category}  ·  ${m.dankness}% dank`;
+      document.getElementById("modal-expl").textContent = m.explanation;
+      const dl = document.getElementById("modal-dl");
+      dl.href = m.img;
+      dl.download = m.name.replace(/ /g, '_') + '.jpg';
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById("modal")) closeModalDirect();
+    }
+
+    function closeModalDirect() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModalDirect();
+    });
+
+    renderFilters();
+    render();
+  </script>
+
+</body>
+</html>
